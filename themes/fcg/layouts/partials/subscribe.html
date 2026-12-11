@@ -1,0 +1,61 @@
+<!--
+  FCG newsletter signup: unstyled. Style freely, but keep:
+  - the form's action and method,
+  - the input's name="email",
+  - the ids fcg-subscribe, fcg-subscribe-email and fcg-subscribe-message,
+    which the script uses.
+  It works only on https://www.filmcriticsguild.com: that is the one origin
+  the API allows (CORS). See deploy/README.md and the notes in
+  deploy/subscribe-form.html.
+-->
+<div id="fcg-subscribe" class="text-center mb-5">
+  <form action="https://api.filmcriticsguild.com/newsletter/subscribe" method="post">
+    <label class="d-inline-block pe-2" for="fcg-subscribe-email">Email:</label>
+    <span class="d-inline-block pe-2"><input type="email" name="email" id="fcg-subscribe-email" required maxlength="254" autocomplete="email"></span>
+    <button type="submit" class="btn btn-sm btn-primary">Subscribe</button>
+  </form>
+  <p id="fcg-subscribe-message" role="status" aria-live="polite"></p>
+</div>
+<script>
+(function () {
+  var box = document.getElementById('fcg-subscribe');
+  var form = box.querySelector('form');
+  var button = form.querySelector('button');
+  var msg = document.getElementById('fcg-subscribe-message');
+  var fallback = 'Something went wrong. Please try again later.';
+
+  function show(text, ok) {
+    msg.textContent = text || fallback;
+    msg.dataset.state = ok ? 'ok' : 'error'; // style [data-state=ok|error]
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    button.disabled = true;
+    msg.dataset.state = 'sending';
+    msg.textContent = 'Sending...';
+
+    // Keep this exactly: a form-encoded body and only an Accept header.
+    // The API reads form fields, not JSON.
+    fetch(form.action, {
+      method: 'POST',
+      headers: { 'Accept': 'application/json' },
+      body: new URLSearchParams(new FormData(form))
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (res.ok === true) {
+          form.remove();
+          show(res.message, true);
+        } else {
+          show(res.message, false);
+          button.disabled = false;
+        }
+      })
+      .catch(function () {
+        show(fallback, false);
+        button.disabled = false;
+      });
+  });
+})();
+</script>

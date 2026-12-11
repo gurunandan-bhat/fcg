@@ -25,5 +25,5 @@ weight  = 50
 
 [[main]]
 name    = 'Newsletter'
-pageRef = 'https://www.fcgreviews.com/archive'
+pageRef = '/newsletter/subscribe'
 weight  = 60

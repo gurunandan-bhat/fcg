@@ -1,0 +1,30 @@
+{{ define "main" }}
+    <div class="container-fluid mt-4">
+        <img
+            src="/images/newsletter/banner.png"
+            class="img-responsive w-100" />
+    </div>
+  <div class="container" style="margin-top: 70px;">
+    <div class="col-lg-8 offset-lg-2">
+      <h2 class="text-center mb-2">{{ .Title }}</h2>
+      <div class="mb-4">
+       {{ .Content }}
+      </div>
+        {{- partial "subscribe.html" }}
+        <hr class="mb-5"/>
+      <h4 class="text-center mb-5">Past Issues</h4>
+      <div class="row">
+        {{- range collections.Reverse hugo.Data.newsletters.issues }}
+        <div class="col-lg-3 col-md-6 col-12">
+          <h6 class="text-center">{{- .month }}</h6>
+          <p class="center">
+            <a href="/newsletter/previews/{{- .prefix -}}.html" target="_blank">
+              <img src="/newsletter/thumbs/{{- .prefix -}}.png" class="img-fluid w-100" />
+            </a>
+          </p>
+        </div>
+        {{- end }}
+      </div>
+    </div>
+  </div>
+{{ end }}
